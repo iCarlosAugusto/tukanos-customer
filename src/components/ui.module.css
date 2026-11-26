@@ -1,0 +1,197 @@
+/* Peças comuns: coluna da página, faixa da marca, campos, botões e avisos. */
+
+.column {
+  width: 100%;
+  max-width: var(--coluna);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+/* Faixa de asfalto com a faixa amarela tracejada: a marca do site. */
+.band {
+  background: var(--asfalto);
+  color: var(--branco);
+  position: relative;
+}
+
+.band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.875rem;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--faixa) 0 1.5rem, transparent 1.5rem 2.75rem);
+}
+
+.bandInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1rem 2rem;
+}
+
+.brand {
+  font-variation-settings: var(--largo);
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+  color: var(--branco);
+  text-decoration: none;
+}
+
+.bandLink {
+  color: var(--branco);
+  background: none;
+  border: 0;
+  font: inherit;
+  padding: 0.5rem 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Telas de acesso: entrar, esqueci a senha, definir senha. */
+.auth {
+  padding-block: 2.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.authTitle {
+  font-size: clamp(2rem, 8vw, 2.75rem);
+}
+
+.lead {
+  color: var(--texto-2);
+  max-width: 30rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--texto-2);
+  font-size: 0.875rem;
+}
+
+.input {
+  font: inherit;
+  font-size: 1.0625rem;
+  background: var(--branco);
+  color: var(--asfalto);
+  border: 2px solid var(--concreto-2);
+  border-radius: var(--raio);
+  padding: 0.75rem 0.875rem;
+  min-height: 3.25rem;
+}
+
+.input:hover {
+  border-color: var(--asfalto-2);
+}
+
+.input:focus-visible {
+  border-color: var(--asfalto);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--vermelho);
+}
+
+.fieldError {
+  color: var(--vermelho);
+  font-size: 0.9375rem;
+}
+
+.button {
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--raio);
+  border: 2px solid var(--azul);
+  background: var(--azul);
+  color: var(--branco);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.button:hover {
+  background: var(--azul-escuro);
+  border-color: var(--azul-escuro);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.buttonQuiet {
+  background: transparent;
+  color: var(--azul);
+}
+
+.buttonQuiet:hover {
+  background: rgb(0 51 153 / 0.08);
+  color: var(--azul-escuro);
+}
+
+.linkButton {
+  font: inherit;
+  color: var(--azul);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.notice {
+  border-left: 4px solid var(--asfalto);
+  background: var(--branco);
+  padding: 0.875rem 1rem;
+  border-radius: 0 var(--raio) var(--raio) 0;
+}
+
+.noticeError {
+  border-left-color: var(--vermelho);
+  background: var(--vermelho-fundo);
+}
+
+.noticeOk {
+  border-left-color: var(--verde);
+  background: var(--verde-fundo);
+}
+
+.loading {
+  color: var(--texto-2);
+  padding-block: 3rem;
+}

@@ -1,0 +1,65 @@
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  background: var(--branco);
+  border-radius: var(--raio);
+  padding: 1.25rem 1rem;
+  border-top: 4px solid var(--azul);
+}
+
+.title {
+  font-size: 1.375rem;
+}
+
+.how {
+  color: var(--texto-2);
+}
+
+.code {
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--texto-2);
+  background: var(--concreto);
+  border: 0;
+  border-radius: var(--raio);
+  padding: 0.625rem 0.75rem;
+  resize: none;
+  word-break: break-all;
+}
+
+.qr {
+  align-self: center;
+  width: 15rem;
+  height: 15rem;
+  image-rendering: pixelated;
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+/* Única animação contínua da tela: mostra que a página continua esperando o Pix. */
+.pulse {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--azul);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}

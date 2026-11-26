@@ -1,0 +1,138 @@
+/* A estrada da locação: o único elemento marcante do site (DESIGN.md). */
+
+.road {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.asphalt {
+  --position: 0;
+  --inset: 1.75rem;
+  position: relative;
+  height: 4.5rem;
+  background: var(--asfalto);
+  border-radius: var(--raio);
+  overflow: hidden;
+}
+
+/* Trecho já percorrido: faixa contínua. */
+.driven {
+  position: absolute;
+  top: 50%;
+  left: var(--inset);
+  height: 3px;
+  margin-top: -1.5px;
+  width: calc((100% - 2 * var(--inset)) * var(--position));
+  background: var(--faixa);
+}
+
+/* O que falta: faixa tracejada. */
+.remaining {
+  position: absolute;
+  top: 50%;
+  right: var(--inset);
+  height: 3px;
+  margin-top: -1.5px;
+  width: calc((100% - 2 * var(--inset)) * (1 - var(--position)));
+  background: repeating-linear-gradient(90deg, var(--faixa) 0 1rem, transparent 1rem 1.75rem);
+  opacity: 0.75;
+}
+
+/* Vencimentos: marcas na beira da pista. */
+.mark {
+  --at: 0;
+  position: absolute;
+  bottom: 0.5rem;
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--at));
+  width: 4px;
+  height: 0.875rem;
+  margin-left: -2px;
+  border-radius: 1px;
+  background: var(--branco);
+  opacity: 0.55;
+}
+
+.paid {
+  opacity: 0.3;
+}
+
+.upcoming {
+  opacity: 0.55;
+}
+
+.due {
+  background: var(--faixa);
+  opacity: 1;
+}
+
+.overdue {
+  background: #ff6b5e;
+  opacity: 1;
+  height: 1.125rem;
+}
+
+.moto {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--position));
+  translate: -50% -62%;
+  color: var(--branco);
+}
+
+.moto svg {
+  display: block;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wheel {
+  fill: var(--asfalto);
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.body {
+  fill: currentColor;
+}
+
+.frame {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+/* Só na locação em andamento: a moto anda até o dia de hoje, uma vez, ao abrir a página. */
+.arriving {
+  animation: arrive 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* A moto chega ao dia de hoje uma vez, ao abrir a página. */
+@keyframes arrive {
+  from {
+    left: var(--inset);
+  }
+}
+
+/* Passou do prazo: a pista ganha o vermelho do atraso na borda. */
+.late {
+  box-shadow: inset 0 -4px 0 var(--vermelho);
+}
+
+.cancelled .driven,
+.cancelled .remaining {
+  opacity: 0.25;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--texto-2);
+  font-size: 0.875rem;
+  padding-inline: 0.25rem;
+}
+
+.caption {
+  font-weight: 600;
+}
