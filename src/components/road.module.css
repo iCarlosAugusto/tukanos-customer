@@ -1,138 +1,254 @@
-/* A estrada da locação: o único elemento marcante do site (DESIGN.md). */
+/* A estrada da locação: o único elemento marcante do site (DESIGN.md). Vista de cima: duas
+   linhas de bordo brancas, a faixa amarela no meio e a moto no dia de hoje. */
 
 .road {
-  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
 }
 
 .asphalt {
   --position: 0;
-  --inset: 1.75rem;
+  --inset: 2.25rem;
+  --lane-top: 2.375rem;
+  --lane-bottom: 2.25rem;
   position: relative;
-  height: 4.5rem;
-  background: var(--asfalto);
-  border-radius: var(--raio);
+  height: 8.5rem;
+  background: var(--grao), var(--asfalto);
+  color: var(--branco);
   overflow: hidden;
 }
 
-/* Trecho já percorrido: faixa contínua. */
-.driven {
+/* Datas pintadas no acostamento de cima. */
+.date {
   position: absolute;
-  top: 50%;
-  left: var(--inset);
-  height: 3px;
-  margin-top: -1.5px;
-  width: calc((100% - 2 * var(--inset)) * var(--position));
-  background: var(--faixa);
+  top: 0.8125rem;
+  left: var(--pad, var(--margem));
+  font-size: var(--t-xs);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--asfalto-texto);
 }
 
-/* O que falta: faixa tracejada. */
+.dateEnd {
+  left: auto;
+  right: var(--pad, var(--margem));
+}
+
+/* A pista, entre as linhas de bordo. */
+.lane {
+  position: absolute;
+  inset: var(--lane-top) 0 var(--lane-bottom);
+  border-block: 2px solid rgb(255 255 255 / 0.82);
+}
+
+/* Trecho já rodado: faixa contínua. */
+.driven,
 .remaining {
   position: absolute;
   top: 50%;
-  right: var(--inset);
   height: 3px;
   margin-top: -1.5px;
-  width: calc((100% - 2 * var(--inset)) * (1 - var(--position)));
-  background: repeating-linear-gradient(90deg, var(--faixa) 0 1rem, transparent 1rem 1.75rem);
-  opacity: 0.75;
+  border-radius: 2px;
 }
 
-/* Vencimentos: marcas na beira da pista. */
+.driven {
+  z-index: 1;
+  left: var(--inset);
+  width: calc((100% - 2 * var(--inset)) * var(--position));
+  background: var(--faixa);
+  transform-origin: left center;
+}
+
+/* O que falta: faixa tracejada. Corre a pista inteira; a contínua passa por cima. */
+.remaining {
+  left: var(--inset);
+  right: var(--inset);
+  background: repeating-linear-gradient(90deg, rgb(255 194 14 / 0.72) 0 1.125rem, transparent 1.125rem 2rem);
+}
+
+/* Vencimentos: marcas que cruzam a pista, como um pedágio. */
 .mark {
   --at: 0;
   position: absolute;
-  bottom: 0.5rem;
+  z-index: 1;
+  top: 0.4375rem;
+  bottom: 0.4375rem;
   left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--at));
-  width: 4px;
-  height: 0.875rem;
-  margin-left: -2px;
-  border-radius: 1px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
   background: var(--branco);
-  opacity: 0.55;
 }
 
 .paid {
-  opacity: 0.3;
+  opacity: 0.22;
 }
 
 .upcoming {
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 .due {
   background: var(--faixa);
-  opacity: 1;
 }
 
 .overdue {
-  background: #ff6b5e;
-  opacity: 1;
-  height: 1.125rem;
+  background: var(--vermelho-pista);
+  width: 4px;
+  margin-left: -2px;
 }
 
 .moto {
   position: absolute;
+  z-index: 1;
   top: 50%;
   left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--position));
-  translate: -50% -62%;
-  color: var(--branco);
+  translate: -50% -92%;
 }
 
 .moto svg {
   display: block;
+  width: var(--moto, 3rem);
+  height: auto;
+  overflow: visible;
+}
+
+.stroke,
+.soft {
+  fill: none;
+  stroke: currentColor;
   stroke-linecap: round;
-  stroke-linejoin: round;
+}
+
+.stroke {
+  stroke-width: 3;
+}
+
+.soft {
+  stroke-width: 2.5;
+  opacity: 0.55;
+}
+
+.engine {
+  fill: currentColor;
+  opacity: 0.55;
+}
+
+.fill {
+  fill: currentColor;
 }
 
 .wheel {
   fill: var(--asfalto);
   stroke: currentColor;
-  stroke-width: 2.5;
+  stroke-width: 3.25;
 }
 
-.body {
-  fill: currentColor;
+.today {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  translate: -50% 0;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--branco);
 }
 
-.frame {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-}
-
-/* Só na locação em andamento: a moto anda até o dia de hoje, uma vez, ao abrir a página. */
+/* Na locação em andamento, a moto anda até o dia de hoje uma vez, ao abrir a página, e a faixa
+   contínua vem junto. */
 .arriving {
-  animation: arrive 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: arrive 1100ms cubic-bezier(0.22, 0.75, 0.25, 1) both;
 }
 
-/* A moto chega ao dia de hoje uma vez, ao abrir a página. */
+.drawing {
+  animation: draw 1100ms cubic-bezier(0.22, 0.75, 0.25, 1) both;
+}
+
 @keyframes arrive {
   from {
     left: var(--inset);
   }
 }
 
-/* Passou do prazo: a pista ganha o vermelho do atraso na borda. */
-.late {
-  box-shadow: inset 0 -4px 0 var(--vermelho);
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Passou do prazo: as linhas de bordo ficam vermelhas. */
+.late .lane {
+  border-color: var(--vermelho-pista);
+}
+
+.cancelled .lane {
+  border-color: rgb(255 255 255 / 0.3);
 }
 
 .cancelled .driven,
 .cancelled .remaining {
-  opacity: 0.25;
+  opacity: 0.2;
 }
 
-.ends {
-  display: flex;
-  justify-content: space-between;
-  color: var(--texto-2);
-  font-size: 0.875rem;
-  padding-inline: 0.25rem;
+/* O veículo logo abaixo: a placa fica presa na beira da pista. */
+.mounted,
+.below {
+  position: relative;
+  z-index: 1;
+  padding-inline: var(--pad, var(--margem));
+}
+
+.mounted {
+  margin-top: -1.625rem;
+}
+
+.below {
+  padding-top: 1rem;
 }
 
 .caption {
+  padding: 0.75rem var(--pad, var(--margem)) 0;
   font-weight: 600;
+}
+
+@media (min-width: 40rem) {
+  .asphalt {
+    --inset: 2.75rem;
+    height: 9.5rem;
+    --lane-top: 2.625rem;
+    --lane-bottom: 2.5rem;
+  }
+
+  .moto svg {
+    width: var(--moto, 3.5rem);
+  }
+}
+
+/* Telas de acesso: a estrada atravessa o painel, sem datas. */
+.art {
+  --inset: 0px;
+  --lane-top: 1.375rem;
+  --lane-bottom: 1.375rem;
+  height: 6.5rem;
+  background: none;
+}
+
+@media (min-width: 60rem) {
+  .art {
+    --lane-top: 2.5rem;
+    --lane-bottom: 2.5rem;
+    --moto: 5.5rem;
+    height: 13rem;
+  }
+
+  .art .driven,
+  .art .remaining {
+    height: 4px;
+    margin-top: -2px;
+  }
+
+  .art .lane {
+    border-block-width: 3px;
+  }
 }

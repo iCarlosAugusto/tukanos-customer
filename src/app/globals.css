@@ -4,37 +4,65 @@
    módulos de cada componente. */
 
 :root {
-  --asfalto: #23272b;
-  --asfalto-2: #3a4046;
-  --concreto: #e6e8e9;
-  --concreto-2: #d3d7d9;
+  /* Asfalto: só onde há estrada (a pista da locação e o painel das telas de acesso). */
+  --asfalto: #1e2226;
+  --asfalto-2: #2c3237;
+  --asfalto-texto: #b9c0c5;
+  /* Grão do asfalto: ruído claro e fino por cima da cor. */
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .16 0 0 0 -.03'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Página clara, para ler no sol. */
+  --concreto: #eceeed;
+  --concreto-2: #dde1e0;
+  --concreto-3: #c3c9c8;
   --branco: #ffffff;
+
   --azul: #003399;
-  --azul-escuro: #002470;
+  --azul-escuro: #00267a;
+  --azul-claro: #e8edf8;
   --faixa: #ffc20e;
+
   --vermelho: #b3261e;
-  --vermelho-fundo: #fbe9e7;
-  --verde: #1b6b45;
-  --verde-fundo: #e3f1e9;
-  --texto-2: #545b61;
+  --vermelho-claro: #fdecea;
+  --vermelho-pista: #ff6b5e;
+  --ambar: #8a5d00;
+  --ambar-luz: #e0a100;
+  --ambar-claro: #fff3d2;
+  --verde: #14704a;
+  --verde-claro: #e2f2e9;
 
+  --texto: var(--asfalto);
+  --texto-2: #565e64;
+
+  /* A largura da Archivo é a voz: larga nos títulos, estreita na placa. */
   --largo: "wdth" 125;
-  --estreito: "wdth" 75;
+  --estreito: "wdth" 72;
 
-  --coluna: 34rem;
-  --raio: 6px;
+  /* Escala de tipo (1,25). */
+  --t-xs: 0.8125rem;
+  --t-s: 0.9375rem;
+  --t-m: 1.0625rem;
+  --t-l: 1.3125rem;
+  --t-xl: 1.75rem;
+
+  --borda: 1px solid var(--concreto-2);
+  --margem: 1.25rem;
+  --largura: 72rem;
 }
 
 html {
   background: var(--concreto);
-  color: var(--asfalto);
+  color: var(--texto);
   font-family: var(--font-archivo), system-ui, sans-serif;
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   font-size: 1rem;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -45,8 +73,8 @@ h2,
 h3 {
   font-variation-settings: var(--largo);
   font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
@@ -57,6 +85,11 @@ p {
 a {
   color: var(--azul);
   text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
 }
 
 :focus-visible {

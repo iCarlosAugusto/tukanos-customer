@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import AppShell from "@/components/AppShell";
+import Lamp from "@/components/Lamp";
 import RentalPanel from "@/components/RentalPanel";
 import Vehicle from "@/components/Vehicle";
 import { Notice } from "@/components/ui";
@@ -28,15 +29,21 @@ const isOpen = ({ rental, payment }: CustomerRental) =>
   rental.status === "scheduled" ||
   (rental.status !== "cancelled" && payment.balance > 0);
 
+function Chevron() {
+  return (
+    <svg className={styles.chevron} viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M6 3.5 10.5 8 6 12.5" />
+    </svg>
+  );
+}
+
 function Standing({ profile, overview, hasRentals }: { profile: Profile; overview: Overview; hasRentals: boolean }) {
-  const light =
-    overview.status === "overdue" ? styles.lightOverdue : overview.status === "due" ? styles.lightDue : "";
   return (
     <section className={styles.standing} aria-live="polite">
       <p className={styles.greeting}>Olá, {profile.name.split(" ")[0]}</p>
       <h1 className={styles.headline}>
-        {hasRentals && <span className={`${styles.light} ${light}`} aria-hidden="true" />}
-        {headline(overview, hasRentals)}
+        {hasRentals && <Lamp status={overview.status} />}
+        <span>{headline(overview, hasRentals)}</span>
       </h1>
       {overview.nextDueTime && (
         <p className={styles.next}>
@@ -65,39 +72,41 @@ function Content({ profile }: { profile: Profile }) {
   const past = rentals.data.filter((item) => !isOpen(item));
 
   return (
-    <>
+    <div className={styles.home}>
       <Standing profile={profile} overview={overview.data} hasRentals={rentals.data.length > 0} />
 
-      {rentals.data.length === 0 && (
-        <p>Quando a locadora registrar a sua locação, ela aparece aqui com os pagamentos e a moto.</p>
-      )}
-
-      {open.map((item) => (
-        <RentalPanel key={item.rental.id} item={item} />
-      ))}
+      <div className={styles.open}>
+        {rentals.data.length === 0 && (
+          <p className={styles.empty}>
+            Quando a locadora registrar a sua locação, ela aparece aqui com os pagamentos e a moto.
+          </p>
+        )}
+        {open.map((item) => (
+          <RentalPanel key={item.rental.id} item={item} />
+        ))}
+      </div>
 
       {past.length > 0 && (
-        <section className={styles.section} aria-labelledby="past">
+        <section className={styles.pastSection} aria-labelledby="past">
           <h2 id="past" className={styles.sectionTitle}>
             Locações anteriores
           </h2>
-          <div className={styles.past}>
+          <div className={styles.pastList}>
             {past.map(({ rental, vehicle }) => (
               <Link key={rental.id} href={`/locacoes/${rental.id}`} className={styles.pastItem}>
-                <span className={styles.pastName}>
-                  <Vehicle name={vehicle?.name} />
-                </span>
+                <Vehicle name={vehicle?.name} model={vehicle?.model} small />
                 <span className={styles.pastMeta}>
                   {rentalStatusText[rental.status]}
                   <br />
                   {formatShortDate(rental.startTime)} a {formatShortDate(rental.endTime)}
                 </span>
+                <Chevron />
               </Link>
             ))}
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }
 

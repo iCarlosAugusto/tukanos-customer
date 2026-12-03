@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import type { InstallmentStatus, RentalStatus } from "@/lib/api";
 import { formatDate, formatShortDate } from "@/lib/format";
 import styles from "./road.module.css";
@@ -21,6 +21,10 @@ interface RoadProps {
   returned?: string;
   /** Vencimentos ao longo do período. */
   marks?: RoadMark[];
+  /** O veículo, logo abaixo da pista. */
+  children?: ReactNode;
+  /** O veículo é uma placa: ela fica presa na beira da pista, como na traseira da moto. */
+  plate?: boolean;
 }
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
@@ -31,11 +35,11 @@ function caption(status: RentalStatus, start: number, end: number, now: number, 
     return "Locação cancelada.";
   }
   if (status === "finished") {
-    return returned ? `Moto devolvida em ${formatDate(returned)}.` : "Locação encerrada.";
+    return returned ? `Encerrada. Moto devolvida em ${formatDate(returned)}.` : "Locação encerrada.";
   }
   if (status === "scheduled" || now < start) {
     const days = Math.ceil((start - now) / DAY);
-    return days <= 1 ? "Começa amanhã." : `Começa em ${days} dias.`;
+    return days <= 1 ? "Agendada. Começa amanhã." : `Agendada. Começa em ${days} dias.`;
   }
   if (now > end) {
     const late = Math.ceil((now - end) / DAY);
@@ -48,11 +52,29 @@ function caption(status: RentalStatus, start: number, end: number, now: number, 
   return `Dia ${day} de ${total}. Faltam ${left} ${left === 1 ? "dia" : "dias"}.`;
 }
 
+/** Moto de lado: rodas, banco e tanque, motor, garfo e guidão. */
+function Moto() {
+  return (
+    <svg viewBox="0 0 64 38" aria-hidden="true">
+      <path className={styles.stroke} d="M13 27 L26 21 M51 27 L44 9.5 M41.5 8.5 L47.5 6.5" />
+      <path className={styles.soft} d="M17 25.5 L31 26" />
+      <rect className={styles.engine} x="23" y="18.5" width="11.5" height="7.5" rx="1.75" />
+      <path className={styles.fill} d="M6.5 15.5 H24 Q26.2 15.5 28 12.6 L37.6 9.3 Q42 8.4 43 11.2 L41.2 17.2 L34 19.2 H22 L9.5 18.4 Z" />
+      <circle className={styles.fill} cx="46.6" cy="12.6" r="2.3" />
+      <circle className={styles.wheel} cx="13" cy="27" r="8.5" />
+      <circle className={styles.wheel} cx="51" cy="27" r="8.5" />
+      <circle className={styles.fill} cx="13" cy="27" r="2" />
+      <circle className={styles.fill} cx="51" cy="27" r="2" />
+    </svg>
+  );
+}
+
 /**
- * O período da locação desenhado como estrada: a faixa já percorrida é contínua, o que falta é
- * tracejado, e a moto fica no dia de hoje. Os vencimentos aparecem como marcas na pista.
+ * O período da locação desenhado como estrada vista de cima: o trecho já rodado tem a faixa
+ * contínua, o que falta é tracejado, e a moto fica no dia de hoje. Os vencimentos cruzam a pista
+ * como marcas de pedágio.
  */
-export default function RentalRoad({ start, end, status, returned, marks = [] }: RoadProps) {
+export default function RentalRoad({ start, end, status, returned, marks = [], children, plate }: RoadProps) {
   const startTime = new Date(start).getTime();
   const endTime = new Date(end).getTime();
   // Fixado ao abrir a página: a estrada não se mexe enquanto a pessoa lê.
@@ -65,44 +87,56 @@ export default function RentalRoad({ start, end, status, returned, marks = [] }:
       : status === "scheduled"
         ? 0
         : clamp((now - startTime) / span);
-  const late = status === "active" && now > endTime;
+  const active = status === "active";
+  const late = active && now > endTime;
   const text = caption(status, startTime, endTime, now, returned);
 
   return (
-    <figure className={styles.road}>
+    <div className={styles.road}>
       <div
         className={`${styles.asphalt} ${late ? styles.late : ""} ${status === "cancelled" ? styles.cancelled : ""}`}
         style={{ "--position": position } as CSSProperties}
         role="img"
         aria-label={`Período de ${formatDate(start)} a ${formatDate(end)}. ${text}`}
       >
-        <span className={styles.driven} />
+        <span className={styles.date}>{formatShortDate(start)}</span>
+        <span className={`${styles.date} ${styles.dateEnd}`}>{formatShortDate(end)}</span>
+        <span className={styles.lane}>
+          <span className={`${styles.driven} ${active ? styles.drawing : ""}`} />
+          <span className={styles.remaining} />
+          {marks.map((mark) => (
+            <span
+              key={mark.time}
+              className={`${styles.mark} ${styles[mark.status]}`}
+              style={{ "--at": clamp((new Date(mark.time).getTime() - startTime) / span) } as CSSProperties}
+              title={mark.label}
+            />
+          ))}
+          {status !== "cancelled" && (
+            <span className={`${styles.moto} ${active ? styles.arriving : ""}`}>
+              <Moto />
+              {active && !late && <span className={styles.today}>Hoje</span>}
+            </span>
+          )}
+        </span>
+      </div>
+      {children && <div className={plate ? styles.mounted : styles.below}>{children}</div>}
+      <p className={styles.caption}>{text}</p>
+    </div>
+  );
+}
+
+/** Estrada das telas de acesso: só desenho, com a moto chegando uma vez ao abrir. */
+export function RoadArt() {
+  return (
+    <div className={`${styles.asphalt} ${styles.art}`} style={{ "--position": 0.62 } as CSSProperties} aria-hidden="true">
+      <span className={styles.lane}>
+        <span className={`${styles.driven} ${styles.drawing}`} />
         <span className={styles.remaining} />
-        {marks.map((mark) => (
-          <span
-            key={mark.time}
-            className={`${styles.mark} ${styles[mark.status]}`}
-            style={{ "--at": clamp((new Date(mark.time).getTime() - startTime) / span) } as CSSProperties}
-            title={mark.label}
-          />
-        ))}
-        {status !== "cancelled" && (
-          <span className={`${styles.moto} ${status === "active" ? styles.arriving : ""}`}>
-            <svg viewBox="0 0 44 26" width="44" height="26" aria-hidden="true">
-              <circle className={styles.wheel} cx="9" cy="18" r="6" />
-              <circle className={styles.wheel} cx="35" cy="18" r="6" />
-              {/* Banco, tanque e motor formam o corpo; garfo e guidão na frente. */}
-              <path className={styles.body} d="M12 11 H22 L27 8 H31 L29 13 L24 17 H15 Z" />
-              <path className={styles.frame} d="M9 18 L14 13 M29 9 L35 18 M28 6 L33 5" />
-            </svg>
-          </span>
-        )}
-      </div>
-      <div className={styles.ends} aria-hidden="true">
-        <span>{formatShortDate(start)}</span>
-        <span>{formatShortDate(end)}</span>
-      </div>
-      <figcaption className={styles.caption}>{text}</figcaption>
-    </figure>
+        <span className={`${styles.moto} ${styles.arriving}`}>
+          <Moto />
+        </span>
+      </span>
+    </div>
   );
 }

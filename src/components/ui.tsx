@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
+import { RoadArt } from "./RentalRoad";
 import styles from "./ui.module.css";
 
 export { styles as ui };
 
-export function Band({ children }: { children?: ReactNode }) {
+/** Cabeçalho das telas do locatário logado: a marca e, à direita, o que vier (o "Sair"). */
+export function Header({ children }: { children?: ReactNode }) {
   return (
-    <header className={styles.band}>
-      <div className={`${styles.column} ${styles.bandInner}`}>
+    <header className={styles.header}>
+      <div className={`${styles.frame} ${styles.headerInner}`}>
         <Link href="/" className={styles.brand}>
           Tukanos
         </Link>
@@ -19,16 +21,28 @@ export function Band({ children }: { children?: ReactNode }) {
   );
 }
 
+/**
+ * Telas de acesso: um painel de asfalto com a estrada (em cima no celular, à esquerda no
+ * computador) e o formulário ao lado.
+ */
 export function AuthShell({ title, lead, children }: { title: string; lead?: ReactNode; children: ReactNode }) {
   return (
-    <>
-      <Band />
-      <main className={`${styles.column} ${styles.auth}`}>
+    <div className={styles.authPage}>
+      <div className={styles.authArt}>
+        <p className={styles.authBrand}>
+          <Link href="/" className={styles.brandOnRoad}>
+            Tukanos
+          </Link>
+          <span className={styles.authArea}>Área do cliente</span>
+        </p>
+        <RoadArt />
+      </div>
+      <main className={styles.auth}>
         <h1 className={styles.authTitle}>{title}</h1>
         {lead && <p className={styles.lead}>{lead}</p>}
         {children}
       </main>
-    </>
+    </div>
   );
 }
 

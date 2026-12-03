@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import AppShell from "@/components/AppShell";
+import Lamp from "@/components/Lamp";
 import PixPayment, { type PaymentTarget } from "@/components/PixPayment";
 import RentalFacts from "@/components/RentalFacts";
 import RentalRoad from "@/components/RentalRoad";
@@ -19,7 +20,7 @@ import {
   formatShortDate,
   installmentStatusText,
   paymentMethodText,
-  rentalStatusText,
+  plateOf,
 } from "@/lib/format";
 import { useLoad } from "@/lib/session";
 
@@ -39,17 +40,18 @@ function balanceText(statement: Statement) {
 }
 
 function InstallmentRow({ installment }: { installment: Installment }) {
-  const stateClass =
+  // A lista de parcelas é uma pista vertical: o ponto mostra a situação de cada uma.
+  const [stepClass, stateClass] =
     installment.status === "paid"
-      ? styles.statePaid
+      ? [styles.stepPaid, styles.statePaid]
       : installment.status === "overdue"
-        ? styles.stateOverdue
+        ? [styles.stepOverdue, styles.stateOverdue]
         : installment.status === "due"
-          ? styles.stateDue
-          : "";
+          ? [styles.stepDue, styles.stateDue]
+          : ["", ""];
   const partial = installment.status !== "paid" && installment.paid > 0;
   return (
-    <li className={styles.row}>
+    <li className={`${styles.step} ${stepClass}`}>
       <span className={styles.rowMain}>
         Parcela {installment.number} de {installment.total}
       </span>
@@ -84,17 +86,26 @@ function EntryRow({ entry, reversed }: { entry: Entry; reversed: boolean }) {
   );
 }
 
+function Pin() {
+  return (
+    <svg className={styles.pin} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 22s7-6.4 7-12.2A7 7 0 0 0 5 9.8C5 15.6 12 22 12 22Z" />
+      <circle cx="12" cy="9.75" r="2.6" />
+    </svg>
+  );
+}
+
 function WhereIsTheBike({ id }: { id: string }) {
   const [asked, setAsked] = useState(false);
   const position = useLoad(() => api.position(id), asked);
 
   return (
-    <section className={styles.section} id="moto" aria-labelledby="moto-title">
-      <h2 id="moto-title" className={styles.sectionTitle}>
+    <section className={styles.whereSection} id="moto" aria-labelledby="moto-title">
+      <h2 id="moto-title" className={styles.subTitle}>
         Onde está a moto
       </h2>
       {!asked && (
-        <button type="button" className={`${ui.button} ${ui.buttonQuiet} ${styles.back}`} onClick={() => setAsked(true)}>
+        <button type="button" className={`${ui.button} ${ui.buttonQuiet}`} onClick={() => setAsked(true)}>
           Mostrar a última localização
         </button>
       )}
@@ -103,16 +114,17 @@ function WhereIsTheBike({ id }: { id: string }) {
           A moto ainda não enviou a localização. Tente de novo em alguns minutos.
         </Notice>
       )}
-      {asked && !position.error && !position.data && <p className={ui.loading}>Buscando a localização...</p>}
+      {asked && !position.error && !position.data && <p className={styles.rowSub}>Buscando a localização...</p>}
       {position.data && (
         <div className={styles.where}>
+          <Pin />
           <span className={styles.whereAddress}>
             {position.data.address ??
               `${position.data.latitude.toFixed(5)}, ${position.data.longitude.toFixed(5)}`}
           </span>
-          <span className={styles.rowSub}>Recebida em {formatDateTime(position.data.fixTime)}</span>
+          <span className={styles.whereTime}>Recebida em {formatDateTime(position.data.fixTime)}</span>
           <a
-            className={ui.button}
+            className={`${ui.button} ${styles.whereButton}`}
             href={`https://www.google.com/maps/search/?api=1&query=${position.data.latitude},${position.data.longitude}`}
             target="_blank"
             rel="noopener noreferrer"
@@ -174,72 +186,82 @@ function Content({ id, onPaid }: { id: string; onPaid: (charge: Charge) => void 
     label: `Parcela ${installment.number} de ${installment.total}: ${formatMoney(installment.amount)}, ${installmentStatusText[installment.status].toLowerCase()}`,
   }));
 
+  const owed = statement.data.balance > 0 ? statement.data.payment.status : "current";
+
   return (
-    <>
+    <div className={styles.detail}>
       <Link href="/" className={styles.back}>
+        <svg className={styles.backIcon} viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10 3.5 5.5 8 10 12.5" />
+        </svg>
         Voltar para suas locações
       </Link>
 
-      <section className={styles.section} aria-labelledby="vehicle-title">
-        <div className={styles.rentalHead}>
-          <h1 id="vehicle-title">
-            <Vehicle name={vehicle?.name} model={vehicle?.model} />
-          </h1>
-          <span className={styles.status}>{rentalStatusText[rental.status]}</span>
-        </div>
+      <section className={styles.sheet} aria-labelledby="vehicle-title">
         <RentalRoad
           start={rental.startTime}
           end={rental.endTime}
           status={rental.status}
           returned={rental.returnTime}
           marks={marks}
-        />
-        <RentalFacts summary={summary} payment={payment} />
+          plate={!!plateOf(vehicle?.name)}
+        >
+          <h1 id="vehicle-title">
+            <Vehicle name={vehicle?.name} model={vehicle?.model} />
+          </h1>
+        </RentalRoad>
+        <div className={styles.sheetBody}>
+          <RentalFacts summary={summary} payment={payment} />
+          {rental.status === "active" && <WhereIsTheBike id={id} />}
+        </div>
       </section>
 
-      {rental.status === "active" && <WhereIsTheBike id={id} />}
-
-      <section className={styles.section} id="pagamentos" aria-labelledby="payments-title">
-        <h2 id="payments-title" className={styles.sectionTitle}>
-          Pagamentos
-        </h2>
-        <p>{balanceText(statement.data)}</p>
-        {target && detail.data.onlinePayment && (
-          <PixPayment rentalId={id} target={target} onPaid={onPaid} />
-        )}
-        {target && !detail.data.onlinePayment && statement.data.balance > 0 && (
-          <p className={styles.rowSub}>Para pagar, combine com a locadora.</p>
-        )}
-        {statement.data.depositHeld > 0 && (
-          <p className={styles.rowSub}>Caução com a locadora: {formatMoney(statement.data.depositHeld)}.</p>
-        )}
-        {installments.length > 0 && (
-          <ol className={styles.list} aria-label="Parcelas">
-            {installments.map((installment) => (
-              <InstallmentRow key={installment.number} installment={installment} />
-            ))}
-          </ol>
-        )}
-      </section>
-
-      <section className={styles.section} aria-labelledby="history-title">
-        <h2 id="history-title" className={styles.sectionTitle}>
-          Histórico
-        </h2>
-        {entries.length === 0 ? (
-          <p className={styles.rowSub}>Nenhum pagamento ou cobrança registrado ainda.</p>
-        ) : (
-          <ul className={styles.list}>
-            {[...entries]
-              .filter((entry) => entry.type !== "reversal")
-              .reverse()
-              .map((entry) => (
-                <EntryRow key={entry.id} entry={entry} reversed={reversedIds.has(entry.id)} />
+      <div className={styles.detailSide}>
+        <section className={styles.section} id="pagamentos" aria-labelledby="payments-title">
+          <h2 id="payments-title" className={styles.sectionTitle}>
+            Pagamentos
+          </h2>
+          <p className={styles.balance}>
+            <Lamp status={owed} />
+            <span>{balanceText(statement.data)}</span>
+          </p>
+          {target && detail.data.onlinePayment && (
+            <PixPayment rentalId={id} target={target} onPaid={onPaid} />
+          )}
+          {target && !detail.data.onlinePayment && statement.data.balance > 0 && (
+            <p className={styles.rowSub}>Para pagar, combine com a locadora.</p>
+          )}
+          {statement.data.depositHeld > 0 && (
+            <p className={styles.rowSub}>Caução com a locadora: {formatMoney(statement.data.depositHeld)}.</p>
+          )}
+          {installments.length > 0 && (
+            <ol className={styles.timeline} aria-label="Parcelas">
+              {installments.map((installment) => (
+                <InstallmentRow key={installment.number} installment={installment} />
               ))}
-          </ul>
-        )}
-      </section>
-    </>
+            </ol>
+          )}
+        </section>
+
+        <section className={styles.section} aria-labelledby="history-title">
+          <h2 id="history-title" className={styles.sectionTitle}>
+            Histórico
+          </h2>
+          {entries.length === 0 ? (
+            <p className={styles.rowSub}>Nenhum pagamento ou cobrança registrado ainda.</p>
+          ) : (
+            <ul className={styles.list}>
+              {[...entries]
+                .filter((entry) => entry.type !== "reversal")
+                .reverse()
+                .map((entry) => (
+                  <EntryRow key={entry.id} entry={entry} reversed={reversedIds.has(entry.id)} />
+                ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
   );
 }
 

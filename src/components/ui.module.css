@@ -1,74 +1,135 @@
-/* Peças comuns: coluna da página, faixa da marca, campos, botões e avisos. */
+/* Peças comuns: moldura da página, cabeçalho, telas de acesso, campos, botões e avisos. */
 
-.column {
+.frame {
   width: 100%;
-  max-width: var(--coluna);
+  max-width: var(--largura);
   margin-inline: auto;
-  padding-inline: 1.25rem;
+  padding-inline: var(--margem);
 }
 
-/* Faixa de asfalto com a faixa amarela tracejada: a marca do site. */
-.band {
-  background: var(--asfalto);
-  color: var(--branco);
+/* Cabeçalho claro: a marca e o "Sair". O asfalto fica só para a estrada. */
+.header {
   position: relative;
 }
 
-.band::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0.875rem;
-  height: 3px;
-  background: repeating-linear-gradient(90deg, var(--faixa) 0 1.5rem, transparent 1.5rem 2.75rem);
-}
-
-.bandInner {
+.headerInner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding-block: 1rem 2rem;
+  min-height: 4rem;
 }
 
-.brand {
+.brand,
+.brandOnRoad {
   font-variation-settings: var(--largo);
-  font-weight: 800;
-  font-size: 1.25rem;
-  letter-spacing: 0.01em;
-  color: var(--branco);
+  font-weight: 900;
+  font-size: 1.375rem;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--asfalto);
   text-decoration: none;
 }
 
-.bandLink {
+.brandOnRoad {
   color: var(--branco);
-  background: none;
-  border: 0;
-  font: inherit;
-  padding: 0.5rem 0;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
 }
 
-/* Telas de acesso: entrar, esqueci a senha, definir senha. */
+.headerLink {
+  font: inherit;
+  font-weight: 600;
+  color: var(--texto);
+  background: none;
+  border: 0;
+  border-radius: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  margin-right: -0.75rem;
+  cursor: pointer;
+}
+
+.headerLink:hover {
+  background: var(--concreto-2);
+}
+
+/* Telas de acesso: painel de asfalto com a estrada e o formulário. */
+.authPage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.authArt {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  padding: 1.25rem var(--margem) 1.5rem;
+  background: var(--grao), var(--asfalto);
+  color: var(--branco);
+}
+
+.authArt > :last-child {
+  margin-inline: calc(-1 * var(--margem));
+}
+
+.authBrand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+}
+
+.authArea {
+  color: var(--asfalto-texto);
+  font-size: var(--t-s);
+}
+
 .auth {
-  padding-block: 2.5rem 4rem;
+  width: 100%;
+  max-width: calc(27rem + 2 * var(--margem));
+  margin-inline: auto;
+  padding: 2.25rem var(--margem) 4rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
 }
 
 .authTitle {
-  font-size: clamp(2rem, 8vw, 2.75rem);
+  font-size: clamp(2.25rem, 10vw, 3rem);
 }
 
 .lead {
   color: var(--texto-2);
-  max-width: 30rem;
+  font-size: var(--t-m);
+  margin-top: -0.5rem;
 }
 
+@media (min-width: 60rem) {
+  .authPage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+
+  .authArt {
+    --margem: 3rem;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    padding-block: 2.5rem;
+  }
+
+  .authArt > :last-child {
+    margin-block: auto;
+  }
+
+  .auth {
+    align-self: center;
+    padding-block: 4rem;
+  }
+}
+
+/* Formulários. */
 .form {
   display: flex;
   flex-direction: column;
@@ -87,18 +148,20 @@
 
 .hint {
   color: var(--texto-2);
-  font-size: 0.875rem;
+  font-size: var(--t-s);
+  margin-top: -0.25rem;
 }
 
 .input {
   font: inherit;
-  font-size: 1.0625rem;
+  font-size: var(--t-m);
   background: var(--branco);
-  color: var(--asfalto);
-  border: 2px solid var(--concreto-2);
-  border-radius: var(--raio);
+  color: var(--texto);
+  border: 2px solid var(--concreto-3);
+  border-radius: 0.625rem;
   padding: 0.75rem 0.875rem;
-  min-height: 3.25rem;
+  min-height: 3.375rem;
+  transition: border-color 120ms ease;
 }
 
 .input:hover {
@@ -115,16 +178,18 @@
 
 .fieldError {
   color: var(--vermelho);
-  font-size: 0.9375rem;
+  font-size: var(--t-s);
+  font-weight: 600;
 }
 
+/* Botões: azul da placa para a ação, contorno para a alternativa. */
 .button {
   font: inherit;
   font-weight: 700;
-  font-size: 1.0625rem;
-  min-height: 3.25rem;
+  font-size: var(--t-m);
+  min-height: 3.375rem;
   padding: 0.75rem 1.25rem;
-  border-radius: var(--raio);
+  border-radius: 0.625rem;
   border: 2px solid var(--azul);
   background: var(--azul);
   color: var(--branco);
@@ -133,8 +198,12 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  text-align: center;
   text-decoration: none;
-  transition: background-color 120ms ease;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 120ms ease;
 }
 
 .button:hover {
@@ -142,18 +211,25 @@
   border-color: var(--azul-escuro);
 }
 
+.button:active {
+  transform: translateY(1px);
+}
+
 .button:disabled {
-  opacity: 0.6;
-  cursor: progress;
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .buttonQuiet {
-  background: transparent;
+  background: var(--branco);
   color: var(--azul);
+  border-color: var(--concreto-3);
 }
 
 .buttonQuiet:hover {
-  background: rgb(0 51 153 / 0.08);
+  background: var(--azul-claro);
+  border-color: var(--azul);
   color: var(--azul-escuro);
 }
 
@@ -165,7 +241,12 @@
   padding: 0;
   cursor: pointer;
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+}
+
+.linkButton:hover {
+  text-decoration-thickness: 2px;
 }
 
 .links {
@@ -174,21 +255,22 @@
   gap: 0.5rem 1.5rem;
 }
 
+/* Avisos: barra de cor à esquerda, fundo no tom da situação. */
 .notice {
   border-left: 4px solid var(--asfalto);
   background: var(--branco);
   padding: 0.875rem 1rem;
-  border-radius: 0 var(--raio) var(--raio) 0;
+  border-radius: 0.25rem 0.625rem 0.625rem 0.25rem;
 }
 
 .noticeError {
   border-left-color: var(--vermelho);
-  background: var(--vermelho-fundo);
+  background: var(--vermelho-claro);
 }
 
 .noticeOk {
   border-left-color: var(--verde);
-  background: var(--verde-fundo);
+  background: var(--verde-claro);
 }
 
 .loading {
