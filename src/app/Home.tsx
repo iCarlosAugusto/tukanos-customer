@@ -90,7 +90,9 @@ function Content({ profile }: { profile: Profile }) {
                 <span className={styles.pastMeta}>
                   {rentalStatusText[rental.status]}
                   <br />
-                  {formatShortDate(rental.startTime)} a {formatShortDate(rental.endTime)}
+                  {rental.endTime || rental.returnTime
+                    ? `${formatShortDate(rental.startTime)} a ${formatShortDate((rental.endTime || rental.returnTime)!)}`
+                    : `Desde ${formatShortDate(rental.startTime)}`}
                 </span>
               </Link>
             ))}

@@ -24,7 +24,13 @@ export default function RentalPanel({ item }: { item: CustomerRental }) {
         </h2>
         <span className={styles.status}>{rentalStatusText[rental.status]}</span>
       </div>
-      <RentalRoad start={rental.startTime} end={rental.endTime} status={rental.status} returned={rental.returnTime} />
+      <RentalRoad
+        start={rental.startTime}
+        end={rental.endTime}
+        status={rental.status}
+        period={rental.billingPeriod}
+        returned={rental.returnTime}
+      />
       <RentalFacts summary={summary} payment={payment} />
       <div className={styles.actions}>
         {item.onlinePayment && payment.balance > 0 ? (
