@@ -25,15 +25,18 @@ export interface Overview {
   nextDueAmount: number;
 }
 
+export type BillingPeriod = "daily" | "weekly" | "monthly";
+
 export interface Rental {
   id: number;
   status: RentalStatus;
   startTime: string;
-  endTime: string;
+  /** Vazio numa locação semanal ou mensal sem data de fim: renova a cada período até a devolução. */
+  endTime?: string | null;
   checkoutTime?: string;
   returnTime?: string;
   allowanceType: "unlimited" | "daily" | "total";
-  billingPeriod: "daily" | "monthly";
+  billingPeriod: BillingPeriod;
 }
 
 export interface Vehicle {

@@ -53,7 +53,9 @@ function InstallmentRow({ installment }: { installment: Installment }) {
   return (
     <li className={`${styles.step} ${stepClass}`}>
       <span className={styles.rowMain}>
-        Parcela {installment.number} de {installment.total}
+        {installment.total
+          ? `Parcela ${installment.number} de ${installment.total}`
+          : `Parcela ${installment.number}`}
       </span>
       <span className={styles.rowAmount}>{formatMoney(installment.amount)}</span>
       <span className={styles.rowSub}>Vence em {formatDate(installment.dueTime)}</span>
@@ -202,6 +204,7 @@ function Content({ id, onPaid }: { id: string; onPaid: (charge: Charge) => void 
           start={rental.startTime}
           end={rental.endTime}
           status={rental.status}
+          period={rental.billingPeriod}
           returned={rental.returnTime}
           marks={marks}
           plate={!!plateOf(vehicle?.name)}
