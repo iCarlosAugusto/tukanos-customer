@@ -155,6 +155,7 @@ export default function RentalRoad({
   start,
   end,
   status,
+  period,
   returned,
   marks = [],
   children,
@@ -165,6 +166,7 @@ export default function RentalRoad({
   const [now] = useState(() => Date.now());
   // Sem data de fim, a estrada vai até a devolução ou até a próxima renovação.
   const openEnded = !end;
+  const weekly = period === "weekly";
   const endTime = end
     ? new Date(end).getTime()
     : returned
@@ -181,7 +183,10 @@ export default function RentalRoad({
         : clamp((now - startTime) / span);
   const active = status === "active";
   const late = active && now > endTime;
-  const text = caption(status, startTime, endTime, now, returned);
+  const text =
+    openEnded && !returned && (status === "active" || status === "scheduled")
+      ? openCaption(status, startTime, endTime, now, weekly)
+      : caption(status, startTime, endTime, now, returned);
 
   return (
     <div className={styles.road}>
@@ -197,7 +202,7 @@ export default function RentalRoad({
       >
         <span className={styles.date}>{formatShortDate(start)}</span>
         <span className={`${styles.date} ${styles.dateEnd}`}>
-          {formatShortDate(end)}
+          {formatShortDate(endText ?? new Date(endTime).toISOString())}
         </span>
         <span className={styles.lane}>
           <span
